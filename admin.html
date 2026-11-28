@@ -1,0 +1,299 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin | PGSD FIT VOICE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#f8fafc;font-family:Arial,sans-serif;padding:22px}
+.container{max-width:1100px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:25px}
+h1{margin:0;font-size:25px}
+.muted{color:#9ca3af;font-size:14px}
+.panel{background:#1c293b;border:1px solid #334155;border-radius:15px;padding:20px;margin-bottom:18px}
+input{width:100%;padding:13px;border-radius:9px;border:1px solid #475569;background:#101827;color:white;margin:10px 0}
+button{padding:11px 16px;border:0;border-radius:9px;background:#22c55e;color:#062312;font-weight:bold;cursor:pointer}
+button.secondary{background:#334155;color:white}
+button.danger{background:#ef4444;color:white}
+.login{max-width:420px;margin:12vh auto}
+.hidden{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat strong{font-size:30px;display:block;margin-top:9px}
+h2{font-size:18px;margin-top:0}
+.chart{margin:14px 0}
+.chart-label{display:flex;justify-content:space-between;font-size:13px;gap:10px}
+.bar-bg{height:9px;background:#334155;border-radius:20px;margin-top:6px;overflow:hidden}
+.bar{height:100%;background:#22c55e;border-radius:20px}
+.response{border-bottom:1px solid #334155;padding:15px 0}
+.response:last-child{border:0}
+.response h3{font-size:14px;color:#86efac;margin:0 0 7px}
+.answer{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:12px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap}
+.toolbar input{flex:1;min-width:220px;margin:0}
+#message{margin-top:12px;color:#fca5a5;font-size:14px}
+.small{font-size:12px;color:#9ca3af}
+</style>
+</head>
+<body>
+<div class="container">
+
+<section id="loginBox" class="panel login">
+  <h1>PGSD FIT VOICE</h1>
+  <p class="muted">Halaman khusus pengurus / administrator</p>
+  <form id="loginForm">
+    <label for="password">Kata sandi admin</label>
+    <input id="password" type="password" required placeholder="Masukkan kata sandi admin">
+    <button type="submit" style="width:100%">MASUK ADMIN</button>
+  </form>
+  <div id="message"></div>
+</section>
+
+<section id="dashboard" class="hidden">
+  <header>
+    <div>
+      <h1>Dashboard Admin</h1>
+      <div class="muted">PGSD FIT VOICE · Rekap Evaluasi Mahasiswa</div>
+    </div>
+    <div class="toolbar">
+      <button class="secondary" onclick="muatData()">PERBARUI</button>
+      <button onclick="unduhCSV()">UNDUH CSV</button>
+      <button class="danger" onclick="keluar()">LOGOUT</button>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="panel stat">
+      <div class="muted">Total Responden</div>
+      <strong id="total">0</strong>
+    </div>
+    <div class="panel stat">
+      <div class="muted">Jawaban Masuk</div>
+      <strong id="jawaban">0</strong>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Rekap Pilihan Mahasiswa</h2>
+    <div id="charts"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Seluruh Jawaban</h2>
+    <div class="toolbar">
+      <input id="search" placeholder="Cari jawaban..." oninput="tampilkanJawaban()">
+    </div>
+    <div id="responses" style="margin-top:15px"></div>
+  </div>
+  <p class="small" id="updated"></p>
+</section>
+
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbz0EwAx3enbX30DW6hNi4uExh3Y9La-DvcriSVm1VxUL88SMTn_lfAsD4R_vFF4MvE/exec";
+
+let token = "";
+let headers = [];
+let rows = [];
+
+async function kirim(data) {
+  const response = await fetch(API_URL, {
+    method: "POST",
+    headers: {"Content-Type":"text/plain;charset=utf-8"},
+    body: JSON.stringify(data)
+  });
+  return await response.json();
+}
+
+document.getElementById("loginForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("message");
+  message.textContent = "Memeriksa kata sandi...";
+
+  try {
+    const result = await kirim({
+      aksi: "adminLogin",
+      password: document.getElementById("password").value
+    });
+
+    if (!result.berhasil) {
+      message.textContent = result.pesan || "Login gagal.";
+      return;
+    }
+
+    token = result.token;
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+    await muatData();
+
+  } catch (error) {
+    message.textContent = "Server tidak merespons. Coba lagi.";
+  }
+});
+
+async function muatData() {
+  document.getElementById("updated").textContent = "Memuat data...";
+
+  try {
+    const result = await kirim({
+      aksi: "adminData",
+      token: token
+    });
+
+    if (!result.berhasil) {
+      alert(result.pesan || "Tidak dapat mengambil data.");
+      if ((result.pesan || "").includes("Sesi admin")) keluar();
+      return;
+    }
+
+    headers = result.headers || [];
+    rows = result.rows || [];
+
+    document.getElementById("total").textContent = result.total || 0;
+    document.getElementById("jawaban").textContent = result.total || 0;
+
+    buatGrafik();
+    tampilkanJawaban();
+
+    document.getElementById("updated").textContent =
+      "Terakhir diperbarui: " + new Date().toLocaleString("id-ID");
+
+  } catch (error) {
+    document.getElementById("updated").textContent =
+      "Gagal memuat data. Periksa koneksi internet.";
+  }
+}
+
+function aman(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function(c) {
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+
+function buatGrafik() {
+  const area = document.getElementById("charts");
+  area.innerHTML = "";
+
+  // Kolom pilihan tertutup yang direkap otomatis
+  const kolomPilihan = [
+    "PENGALAMAN SENAM",
+    "PILIHAN MUSIK",
+    "PENDAPAT DURASI",
+    "WAKTU PILIHAN",
+    "PENDAPAT SISTEM ABSENSI"
+  ];
+
+  kolomPilihan.forEach(nama => {
+    const index = headers.indexOf(nama);
+    if (index < 0) return;
+
+    const hitung = {};
+    rows.forEach(row => {
+      const jawaban = String(row[index] || "").trim();
+      if (jawaban) hitung[jawaban] = (hitung[jawaban] || 0) + 1;
+    });
+
+    const total = Object.values(hitung).reduce((a,b) => a+b, 0);
+    const section = document.createElement("div");
+    section.className = "chart";
+
+    let html = `<h3>${aman(nama)}</h3>`;
+
+    Object.entries(hitung)
+      .sort((a,b) => b[1]-a[1])
+      .forEach(([label, jumlah]) => {
+        const persen = total ? jumlah / total * 100 : 0;
+        html += `
+          <div style="margin-bottom:12px">
+            <div class="chart-label">
+              <span>${aman(label)}</span>
+              <strong>${jumlah} (${persen.toFixed(1)}%)</strong>
+            </div>
+            <div class="bar-bg">
+              <div class="bar" style="width:${persen}%"></div>
+            </div>
+          </div>`;
+      });
+
+    if (!Object.keys(hitung).length) html += '<p class="muted">Belum ada jawaban.</p>';
+
+    section.innerHTML = html;
+    area.appendChild(section);
+  });
+}
+
+function tampilkanJawaban() {
+  const area = document.getElementById("responses");
+  const query = document.getElementById("search").value.toLowerCase();
+
+  const hasil = rows.filter(row =>
+    row.join(" ").toLowerCase().includes(query)
+  );
+
+  if (!hasil.length) {
+    area.innerHTML = '<p class="muted">Tidak ada jawaban yang cocok.</p>';
+    return;
+  }
+
+  area.innerHTML = hasil.slice().reverse().map((row, i) => {
+    let isi = "";
+
+    headers.forEach((header, index) => {
+      if (index < 2 || !String(row[index] || "").trim()) return;
+
+      isi += `
+        <h3>${aman(header)}</h3>
+        <div class="answer">${aman(row[index])}</div>`;
+    });
+
+    return `
+      <div class="response">
+        <h3>RESPON #${hasil.length - i}</h3>
+        ${isi}
+      </div>`;
+  }).join("");
+}
+
+function unduhCSV() {
+  if (!rows.length) {
+    alert("Belum ada data untuk diunduh.");
+    return;
+  }
+
+  const semua = [headers, ...rows];
+  const csv = semua.map(row =>
+    row.map(cell => '"' + String(cell ?? "").replace(/"/g, '""') + '"').join(",")
+  ).join("\r\n");
+
+  const blob = new Blob(["\uFEFF" + csv], {
+    type: "text/csv;charset=utf-8;"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "Rekap_PGSD_FIT_VOICE.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function keluar() {
+  try {
+    await kirim({aksi:"adminLogout", token:token});
+  } catch (error) {}
+
+  token = "";
+  rows = [];
+  headers = [];
+
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("loginBox").classList.remove("hidden");
+  document.getElementById("password").value = "";
+  document.getElementById("message").textContent = "Anda telah logout.";
+}
+</script>
+</body>
+</html>
