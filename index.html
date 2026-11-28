@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101827">
   <title>PGSD FIT VOICE</title>
+
   <style>
     * {
       box-sizing: border-box;
@@ -18,28 +19,30 @@
       font-family: Arial, sans-serif;
       background: #101827;
       color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
+      padding: 24px 16px;
     }
 
     .container {
       width: 100%;
       max-width: 650px;
+      margin: 35px auto;
+    }
+
+    .header {
       text-align: center;
+      margin-bottom: 30px;
     }
 
     .logo {
-      width: 72px;
-      height: 72px;
-      margin: 0 auto 24px;
-      border-radius: 22px;
+      width: 65px;
+      height: 65px;
+      margin: 0 auto 20px;
+      border-radius: 20px;
       background: linear-gradient(135deg, #34d399, #059669);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 30px;
+      font-size: 28px;
       font-weight: bold;
       color: #062d25;
     }
@@ -50,14 +53,14 @@
       border: 1px solid #344256;
       border-radius: 30px;
       color: #a7f3d0;
-      font-size: 12px;
+      font-size: 11px;
       letter-spacing: 2px;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
     }
 
     h1 {
-      font-size: clamp(38px, 8vw, 64px);
-      margin-bottom: 16px;
+      font-size: clamp(34px, 8vw, 52px);
+      margin-bottom: 14px;
       letter-spacing: -2px;
     }
 
@@ -68,51 +71,527 @@
     .description {
       color: #aab6c7;
       line-height: 1.8;
-      font-size: 16px;
-      max-width: 480px;
-      margin: 0 auto 30px;
+      font-size: 14px;
+      max-width: 490px;
+      margin: auto;
     }
 
     .notice {
       background: #1b293a;
       border: 1px solid #344256;
-      border-radius: 16px;
-      padding: 20px;
+      border-radius: 15px;
+      padding: 17px;
       color: #cbd5e1;
       line-height: 1.7;
+      font-size: 13px;
+      margin-bottom: 22px;
+    }
+
+    .panel {
+      background: #172436;
+      border: 1px solid #344256;
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .panel h2 {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+
+    .muted {
+      color: #9caec2;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    label.question {
+      display: block;
+      font-weight: bold;
+      font-size: 15px;
+      line-height: 1.6;
+      margin-bottom: 13px;
+    }
+
+    .field {
+      margin-bottom: 25px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      background: #1b293a;
+      border: 1px solid #344256;
+      border-radius: 11px;
+      padding: 12px;
+      margin-top: 8px;
+      cursor: pointer;
+      color: #dbe5ef;
       font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .option input {
+      margin-top: 3px;
+      accent-color: #34d399;
+      flex-shrink: 0;
+    }
+
+    textarea,
+    input[type="password"] {
+      width: 100%;
+      background: #101827;
+      border: 1px solid #40516a;
+      border-radius: 10px;
+      color: white;
+      padding: 14px;
+      font-size: 14px;
+      outline: none;
+      font-family: Arial, sans-serif;
+    }
+
+    textarea {
+      min-height: 95px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    textarea:focus,
+    input[type="password"]:focus {
+      border-color: #34d399;
+    }
+
+    .hint {
+      color: #8495aa;
+      font-size: 12px;
+      margin-top: 7px;
+    }
+
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 11px;
+      padding: 15px;
+      background: linear-gradient(135deg, #34d399, #059669);
+      color: #062d25;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .secondary {
+      background: transparent;
+      border: 1px solid #40516a;
+      color: #cbd5e1;
+    }
+
+    .message {
+      display: none;
+      padding: 14px;
+      border-radius: 10px;
+      margin-top: 15px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .error {
+      display: block;
+      background: #44232b;
+      border: 1px solid #85404d;
+      color: #fecaca;
+    }
+
+    .success {
+      display: block;
+      background: #123b30;
+      border: 1px solid #28765c;
+      color: #a7f3d0;
+    }
+
+    .section-title {
+      color: #34d399;
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      margin-bottom: 18px;
+      font-weight: bold;
     }
 
     .footer {
-      margin-top: 35px;
+      text-align: center;
+      margin-top: 30px;
       color: #64748b;
       font-size: 12px;
+      line-height: 1.8;
+    }
+
+    #formPage {
+      display: none;
+    }
+
+    .required {
+      color: #fca5a5;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 12px;
+      }
+
+      .container {
+        margin: 20px auto;
+      }
+
+      .panel {
+        padding: 19px;
+      }
     }
   </style>
 </head>
+
 <body>
-  <main class="container">
+
+<main class="container">
+
+  <header class="header">
     <div class="logo">V</div>
-
     <div class="tag">SUARA MAHASISWA PGSD</div>
-
     <h1>PGSD FIT <span>VOICE</span></h1>
-
     <p class="description">
       Ruang aspirasi dan evaluasi Senam Rutin Prodi PGSD.
-      Sampaikan pendapat, pengalaman, dan ide secara
-      bebas untuk membantu kegiatan senam menjadi lebih baik.
+      Sampaikan pendapat, pengalaman, dan ide secara bebas
+      untuk membantu kegiatan senam menjadi lebih baik.
+    </p>
+  </header>
+
+  <div class="notice">
+    <strong>Suaramu berarti.</strong><br>
+    Formulir ini tidak meminta nama, NPM, nomor telepon,
+    maupun identitas pribadi. Mohon jangan menuliskan
+    informasi pribadi di kolom jawaban bebas.
+  </div>
+
+  <!-- HALAMAN KODE AKSES -->
+  <section id="accessPage" class="panel">
+    <h2>Masuk ke formulir</h2>
+    <p class="muted">
+      Masukkan kode akses yang telah dibagikan oleh pengurus
+      Senam Rutin PGSD untuk melanjutkan pengisian evaluasi.
     </p>
 
-    <div class="notice">
-      <strong>Suaramu berarti.</strong><br>
-      Evaluasi dilakukan tanpa meminta nama, NPM,
-      maupun identitas pribadi responden.
+    <div style="margin-top:20px">
+      <label class="question" for="accessCode">Kode akses</label>
+      <input
+        type="password"
+        id="accessCode"
+        placeholder="Masukkan kode akses"
+        autocomplete="off"
+      >
     </div>
 
-    <div class="footer">
-      PGSD FIT · Senam Rutin Prodi PGSD
+    <button type="button" onclick="masukFormulir()">
+      LANJUTKAN
+    </button>
+
+    <div id="accessMessage" class="message"></div>
+  </section>
+
+  <!-- HALAMAN FORMULIR -->
+  <section id="formPage">
+
+    <div class="panel">
+      <h2>Evaluasi Senam Rutin PGSD</h2>
+      <p class="muted">
+        Jawablah pertanyaan berikut sesuai pengalaman dan
+        pendapatmu. Tidak ada jawaban benar atau salah.
+        Jawaban bebas boleh dikosongkan.
+      </p>
+      <p class="hint" style="margin-top:12px">
+        <span class="required">*</span> Pertanyaan wajib diisi.
+      </p>
     </div>
-  </main>
+
+    <form id="voiceForm">
+
+      <div class="panel">
+        <div class="section-title">A. PENGALAMAN MENGIKUTI SENAM</div>
+
+        <div class="field">
+          <label class="question">
+            1. Bagaimana pengalamanmu selama mengikuti kegiatan
+            Senam Rutin PGSD? <span class="required">*</span>
+          </label>
+
+          <label class="option"><input type="radio" name="pengalaman" value="Sangat baik" required> Sangat baik</label>
+          <label class="option"><input type="radio" name="pengalaman" value="Baik"> Baik</label>
+          <label class="option"><input type="radio" name="pengalaman" value="Cukup baik"> Cukup baik</label>
+          <label class="option"><input type="radio" name="pengalaman" value="Kurang baik"> Kurang baik</label>
+          <label class="option"><input type="radio" name="pengalaman" value="Sangat kurang baik"> Sangat kurang baik</label>
+        </div>
+
+        <div class="field">
+          <label class="question">
+            2. Apa hal yang paling kamu sukai dari kegiatan
+            Senam Rutin PGSD?
+          </label>
+          <textarea name="disukai" placeholder="Tuliskan pendapatmu..."></textarea>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">B. SISTEM DAN PELAKSANAAN</div>
+
+        <div class="field">
+          <label class="question">
+            3. Bagaimana pendapatmu tentang sistem absensi
+            Senam Rutin PGSD yang diterapkan saat ini?
+            <span class="required">*</span>
+          </label>
+
+          <label class="option"><input type="radio" name="absensi" value="Sangat mudah" required> Sangat mudah</label>
+          <label class="option"><input type="radio" name="absensi" value="Mudah"> Mudah</label>
+          <label class="option"><input type="radio" name="absensi" value="Cukup mudah"> Cukup mudah</label>
+          <label class="option"><input type="radio" name="absensi" value="Sulit"> Sulit</label>
+          <label class="option"><input type="radio" name="absensi" value="Sangat sulit"> Sangat sulit</label>
+          <label class="option"><input type="radio" name="absensi" value="Belum memiliki pengalaman yang cukup untuk menilai"> Belum memiliki pengalaman yang cukup untuk menilai</label>
+        </div>
+
+        <div class="field">
+          <label class="question">
+            4. Bagaimana pendapatmu tentang jadwal pelaksanaan
+            Senam Rutin PGSD setiap hari Rabu pukul 08.00 WIB?
+            <span class="required">*</span>
+          </label>
+
+          <label class="option"><input type="radio" name="waktu" value="Sangat sesuai" required> Sangat sesuai</label>
+          <label class="option"><input type="radio" name="waktu" value="Sesuai"> Sesuai</label>
+          <label class="option"><input type="radio" name="waktu" value="Cukup sesuai"> Cukup sesuai</label>
+          <label class="option"><input type="radio" name="waktu" value="Kurang sesuai"> Kurang sesuai</label>
+          <label class="option"><input type="radio" name="waktu" value="Tidak sesuai"> Tidak sesuai</label>
+          <label class="option"><input type="radio" name="waktu" value="Tidak memiliki pendapat"> Tidak memiliki pendapat</label>
+        </div>
+
+        <div class="field">
+          <label class="question">
+            5. Bagaimana pendapatmu tentang durasi kegiatan
+            Senam Rutin PGSD? <span class="required">*</span>
+          </label>
+
+          <label class="option"><input type="radio" name="durasi" value="Terlalu singkat" required> Terlalu singkat</label>
+          <label class="option"><input type="radio" name="durasi" value="Sudah sesuai"> Sudah sesuai</label>
+          <label class="option"><input type="radio" name="durasi" value="Terlalu lama"> Terlalu lama</label>
+          <label class="option"><input type="radio" name="durasi" value="Tidak memiliki pendapat"> Tidak memiliki pendapat</label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">C. MUSIK DAN KEGIATAN</div>
+
+        <div class="field">
+          <label class="question">
+            6. Bagaimana pendapatmu tentang pilihan musik
+            yang digunakan selama kegiatan senam?
+            <span class="required">*</span>
+          </label>
+
+          <label class="option"><input type="radio" name="musik" value="Sangat sesuai" required> Sangat sesuai</label>
+          <label class="option"><input type="radio" name="musik" value="Sesuai"> Sesuai</label>
+          <label class="option"><input type="radio" name="musik" value="Cukup sesuai"> Cukup sesuai</label>
+          <label class="option"><input type="radio" name="musik" value="Kurang sesuai"> Kurang sesuai</label>
+          <label class="option"><input type="radio" name="musik" value="Tidak sesuai"> Tidak sesuai</label>
+          <label class="option"><input type="radio" name="musik" value="Tidak memiliki pendapat"> Tidak memiliki pendapat</label>
+        </div>
+
+        <div class="field">
+          <label class="question">
+            7. Kegiatan atau hal baru apa yang ingin kamu
+            usulkan untuk Senam Rutin PGSD ke depannya?
+          </label>
+          <textarea name="kegiatan" placeholder="Tuliskan ide atau usulanmu..."></textarea>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">D. EVALUASI DAN SARAN</div>
+
+        <div class="field">
+          <label class="question">
+            8. Menurutmu, hal apa dari Senam Rutin PGSD
+            yang sudah berjalan baik dan perlu dipertahankan?
+          </label>
+          <textarea name="dipertahankan" placeholder="Tuliskan pendapatmu..."></textarea>
+        </div>
+
+        <div class="field">
+          <label class="question">
+            9. Apa kritik, saran, atau masukan yang ingin
+            kamu sampaikan agar Senam Rutin PGSD menjadi lebih baik?
+          </label>
+          <textarea name="saran" placeholder="Tuliskan kritik atau saranmu..."></textarea>
+        </div>
+      </div>
+
+      <button type="submit" id="submitButton">
+        KIRIM JAWABAN
+      </button>
+
+      <div id="formMessage" class="message"></div>
+
+      <button type="button" class="secondary" onclick="keluarFormulir()">
+        KEMBALI
+      </button>
+
+    </form>
+  </section>
+
+  <footer class="footer">
+    PGSD FIT · Senam Rutin Prodi PGSD<br>
+    Suara mahasiswa untuk kegiatan yang lebih baik.
+  </footer>
+
+</main>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbz0EwAx3enbX30DW6hNi4uExh3Y9La-DvcriSVm1VxUL88SMTn_lfAsD4R_vFF4MvE/exec";
+
+  let kodeAksesAktif = "";
+
+  function tampilkanPesan(id, pesan, jenis) {
+    const elemen = document.getElementById(id);
+    elemen.textContent = pesan;
+    elemen.className = "message " + jenis;
+  }
+
+  function masukFormulir() {
+    const kode = document.getElementById("accessCode").value.trim();
+
+    if (!kode) {
+      tampilkanPesan("accessMessage", "Silakan masukkan kode akses.", "error");
+      return;
+    }
+
+    const tombol = document.querySelector("#accessPage button");
+    tombol.disabled = true;
+    tombol.textContent = "MEMERIKSA...";
+
+    fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify({
+        aksi: "cekKode",
+        kodeAkses: kode
+      })
+    })
+    .then(response => response.json())
+    .then(hasil => {
+      if (hasil.berhasil === true) {
+        kodeAksesAktif = kode;
+        document.getElementById("accessPage").style.display = "none";
+        document.getElementById("formPage").style.display = "block";
+        window.scrollTo(0, 0);
+      } else {
+        tampilkanPesan("accessMessage", "Kode akses tidak valid.", "error");
+      }
+    })
+    .catch(() => {
+      tampilkanPesan(
+        "accessMessage",
+        "Tidak dapat menghubungi server. Periksa koneksi internet dan coba lagi.",
+        "error"
+      );
+    })
+    .finally(() => {
+      tombol.disabled = false;
+      tombol.textContent = "LANJUTKAN";
+    });
+  }
+
+  function keluarFormulir() {
+    kodeAksesAktif = "";
+    document.getElementById("voiceForm").reset();
+    document.getElementById("formPage").style.display = "none";
+    document.getElementById("accessPage").style.display = "block";
+    document.getElementById("accessCode").value = "";
+    document.getElementById("formMessage").className = "message";
+    window.scrollTo(0, 0);
+  }
+
+  document.getElementById("voiceForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    if (!kodeAksesAktif) {
+      tampilkanPesan("formMessage", "Silakan masukkan kode akses kembali.", "error");
+      return;
+    }
+
+    const form = event.target;
+    const tombol = document.getElementById("submitButton");
+    const dataForm = new FormData(form);
+
+    const data = {
+      kodeAkses: kodeAksesAktif,
+      pengalaman: dataForm.get("pengalaman") || "",
+      disukai: dataForm.get("disukai") || "",
+      absensi: dataForm.get("absensi") || "",
+      waktu: dataForm.get("waktu") || "",
+      durasi: dataForm.get("durasi") || "",
+      musik: dataForm.get("musik") || "",
+      kegiatan: dataForm.get("kegiatan") || "",
+      dipertahankan: dataForm.get("dipertahankan") || "",
+      saran: dataForm.get("saran") || ""
+    };
+
+    tombol.disabled = true;
+    tombol.textContent = "MENGIRIM JAWABAN...";
+
+    fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(hasil => {
+      if (hasil.berhasil) {
+        form.reset();
+        kodeAksesAktif = "";
+        tampilkanPesan(
+          "formMessage",
+          "Jawaban berhasil dikirim. Terima kasih telah berpartisipasi dalam PGSD FIT VOICE.",
+          "success"
+        );
+        tombol.textContent = "JAWABAN TERKIRIM";
+      } else {
+        tampilkanPesan("formMessage", hasil.pesan || "Jawaban gagal dikirim.", "error");
+        tombol.disabled = false;
+        tombol.textContent = "KIRIM JAWABAN";
+      }
+    })
+    .catch(() => {
+      tampilkanPesan(
+        "formMessage",
+        "Pengiriman belum dapat dikonfirmasi. Periksa koneksi sebelum mencoba kembali agar tidak mengirim jawaban ganda.",
+        "error"
+      );
+      tombol.disabled = false;
+      tombol.textContent = "COBA KIRIM LAGI";
+    });
+  });
+</script>
+
 </body>
 </html>
