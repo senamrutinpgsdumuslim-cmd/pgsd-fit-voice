@@ -345,7 +345,7 @@
             2. Apa hal yang paling kamu sukai dari kegiatan
             Senam Rutin PGSD?
           </label>
-          <textarea name="disukai" placeholder="Tuliskan pendapatmu..."></textarea>
+          <textarea name="disukai" maxlength="2000" placeholder="Tuliskan pendapatmu..."></textarea>
         </div>
       </div>
 
@@ -418,7 +418,7 @@
             7. Kegiatan atau hal baru apa yang ingin kamu
             usulkan untuk Senam Rutin PGSD ke depannya?
           </label>
-          <textarea name="kegiatan" placeholder="Tuliskan ide atau usulanmu..."></textarea>
+          <textarea name="kegiatan" maxlength="2000" placeholder="Tuliskan ide atau usulanmu..."></textarea>
         </div>
       </div>
 
@@ -430,7 +430,7 @@
             8. Menurutmu, hal apa dari Senam Rutin PGSD
             yang sudah berjalan baik dan perlu dipertahankan?
           </label>
-          <textarea name="dipertahankan" placeholder="Tuliskan pendapatmu..."></textarea>
+          <textarea name="dipertahankan" maxlength="2000" placeholder="Tuliskan pendapatmu..."></textarea>
         </div>
 
         <div class="field">
@@ -438,7 +438,7 @@
             9. Apa kritik, saran, atau masukan yang ingin
             kamu sampaikan agar Senam Rutin PGSD menjadi lebih baik?
           </label>
-          <textarea name="saran" placeholder="Tuliskan kritik atau saranmu..."></textarea>
+          <textarea name="saran" maxlength="2000" placeholder="Tuliskan kritik atau saranmu..."></textarea>
         </div>
       </div>
 
@@ -466,6 +466,28 @@
   const API_URL = "https://script.google.com/macros/s/AKfycbz0EwAx3enbX30DW6hNi4uExh3Y9La-DvcriSVm1VxUL88SMTn_lfAsD4R_vFF4MvE/exec";
 
   let kodeAksesAktif = "";
+  let accessChecking = false;
+  let isSubmitting = false;
+  let pendingFingerprint = "";
+  let pendingRequestId = "";
+
+  // Simpan kunci percobaan sementara agar pengiriman ulang setelah halaman dimuat
+  // kembali tetap memakai ID yang sama jika isi jawaban persis sama.
+  try {
+    pendingFingerprint = sessionStorage.getItem("pgsdVoicePendingFingerprint") || "";
+    pendingRequestId = sessionStorage.getItem("pgsdVoicePendingRequestId") || "";
+  } catch (error) {
+    // Formulir tetap berfungsi jika penyimpanan sesi tidak tersedia.
+  }
+
+  function hapusKunciPengiriman() {
+    pendingFingerprint = "";
+    pendingRequestId = "";
+    try {
+      sessionStorage.removeItem("pgsdVoicePendingFingerprint");
+      sessionStorage.removeItem("pgsdVoicePendingRequestId");
+    } catch (error) {}
+  }
 
   function tampilkanPesan(id, pesan, jenis) {
     const elemen = document.getElementById(id);
@@ -473,7 +495,18 @@
     elemen.className = "message " + jenis;
   }
 
+  function buatRequestId() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID();
+    }
+    return "req-" + Date.now().toString(36) + "-" +
+      Math.random().toString(36).slice(2) + "-" +
+      Math.random().toString(36).slice(2);
+  }
+
   function masukFormulir() {
+    if (accessChecking) return;
+
     const kode = document.getElementById("accessCode").value.trim();
 
     if (!kode) {
@@ -481,21 +514,20 @@
       return;
     }
 
+    accessChecking = true;
     const tombol = document.querySelector("#accessPage button");
     tombol.disabled = true;
     tombol.textContent = "MEMERIKSA...";
 
     fetch(API_URL, {
       method: "POST",
-      headers: {
-        "Content-Type": "text/plain;charset=utf-8"
-      },
-      body: JSON.stringify({
-        aksi: "cekKode",
-        kodeAkses: kode
-      })
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ aksi: "cekKode", kodeAkses: kode })
     })
-    .then(response => response.json())
+    .then(response => {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    })
     .then(hasil => {
       if (hasil.berhasil === true) {
         kodeAksesAktif = kode;
@@ -514,23 +546,30 @@
       );
     })
     .finally(() => {
+      accessChecking = false;
       tombol.disabled = false;
       tombol.textContent = "LANJUTKAN";
     });
   }
 
   function keluarFormulir() {
+    if (isSubmitting) return;
+
     kodeAksesAktif = "";
+    hapusKunciPengiriman();
     document.getElementById("voiceForm").reset();
     document.getElementById("formPage").style.display = "none";
     document.getElementById("accessPage").style.display = "block";
     document.getElementById("accessCode").value = "";
     document.getElementById("formMessage").className = "message";
+    document.getElementById("accessMessage").className = "message";
     window.scrollTo(0, 0);
   }
 
   document.getElementById("voiceForm").addEventListener("submit", function(event) {
     event.preventDefault();
+
+    if (isSubmitting) return;
 
     if (!kodeAksesAktif) {
       tampilkanPesan("formMessage", "Silakan masukkan kode akses kembali.", "error");
@@ -538,6 +577,8 @@
     }
 
     const form = event.target;
+    if (!form.reportValidity()) return;
+
     const tombol = document.getElementById("submitButton");
     const dataForm = new FormData(form);
 
@@ -554,41 +595,62 @@
       saran: dataForm.get("saran") || ""
     };
 
+    // ID yang sama dipakai ulang jika jawaban identik dikirim ulang setelah gangguan.
+    const fingerprint = JSON.stringify(data);
+    if (fingerprint !== pendingFingerprint) {
+      pendingFingerprint = fingerprint;
+      pendingRequestId = buatRequestId();
+      try {
+        sessionStorage.setItem("pgsdVoicePendingFingerprint", pendingFingerprint);
+        sessionStorage.setItem("pgsdVoicePendingRequestId", pendingRequestId);
+      } catch (error) {}
+    }
+
+    data.requestId = pendingRequestId;
+
+    isSubmitting = true;
     tombol.disabled = true;
     tombol.textContent = "MENGIRIM JAWABAN...";
 
     fetch(API_URL, {
       method: "POST",
-      headers: {
-        "Content-Type": "text/plain;charset=utf-8"
-      },
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(data)
     })
-    .then(response => response.json())
+    .then(response => {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    })
     .then(hasil => {
       if (hasil.berhasil) {
         form.reset();
         kodeAksesAktif = "";
+        hapusKunciPengiriman();
         tampilkanPesan(
           "formMessage",
-          "Jawaban berhasil dikirim. Terima kasih telah berpartisipasi dalam PGSD FIT VOICE.",
+          hasil.duplikat
+            ? "Jawaban ini sudah tercatat sebelumnya. Tidak ada jawaban ganda yang ditambahkan."
+            : "Jawaban berhasil dikirim. Terima kasih telah berpartisipasi dalam PGSD FIT VOICE.",
           "success"
         );
         tombol.textContent = "JAWABAN TERKIRIM";
       } else {
         tampilkanPesan("formMessage", hasil.pesan || "Jawaban gagal dikirim.", "error");
         tombol.disabled = false;
-        tombol.textContent = "KIRIM JAWABAN";
+        tombol.textContent = "COBA KIRIM LAGI";
       }
     })
     .catch(() => {
       tampilkanPesan(
         "formMessage",
-        "Pengiriman belum dapat dikonfirmasi. Periksa koneksi sebelum mencoba kembali agar tidak mengirim jawaban ganda.",
+        "Pengiriman belum dapat dikonfirmasi. Tekan COBA KIRIM LAGI dengan jawaban yang sama. Sistem akan memakai ID permintaan yang sama untuk mencegah pencatatan ganda.",
         "error"
       );
       tombol.disabled = false;
       tombol.textContent = "COBA KIRIM LAGI";
+    })
+    .finally(() => {
+      isSubmitting = false;
     });
   });
 </script>
